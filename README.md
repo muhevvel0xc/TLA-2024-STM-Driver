@@ -465,6 +465,7 @@ This project is licensed under the MIT License. See the [`LICENSE`](LICENSE) fil
 
 **Metehan Kemal KAYAALP**  
 GitHub: [@muhevvel0xc](https://github.com/muhevvel0xc)
+Mail: metehankemalkayaalp@gmail.com
 
 ## Repository
 
