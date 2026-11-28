@@ -1,314 +1,318 @@
-TLA-2024-STM-Driver
+# TLA2024 STM32 Driver
 
 <p align="center">
-  **A Lightweight TLA2024 ADC Driver for STM32 Microcontrollers**
+  <strong>A lightweight C driver for the TLA2024 analog-to-digital converter</strong><br>
+  Designed for STM32 microcontrollers using the STM32 HAL.
 </p>
+
 <p align="center">
-  <img src="https://img.shields.io/badge/Platform-STM32-blue?style=flat-square" />
-  <img src="https://img.shields.io/badge/Language-C-A8B9CC?style=flat-square&logo=c" />
-  <img src="https://img.shields.io/badge/Interface-I2C-orange?style=flat-square" />
-  <img src="https://img.shields.io/badge/Build-CMake-064F8C?style=flat-square&logo=cmake" />
-  <img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" />
+  <img src="https://img.shields.io/badge/Platform-STM32-blue?style=flat-square" alt="Platform: STM32">
+  <img src="https://img.shields.io/badge/Language-C-A8B9CC?style=flat-square&logo=c" alt="Language: C">
+  <img src="https://img.shields.io/badge/Interface-I2C-orange?style=flat-square" alt="Interface: I2C">
+  <img src="https://img.shields.io/badge/Build-CMake-064F8C?style=flat-square&logo=cmake" alt="Build: CMake">
+  <img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="License: MIT">
 </p>
 
-Overview
+## Table of Contents
 
-TLA-2024-STM-Driver is a lightweight C driver library developed to interface the TLA2024 analog-to-digital converter (ADC) with STM32 microcontrollers.
+- [Overview](#overview)
+- [Features](#features)
+- [Hardware Requirements](#hardware-requirements)
+- [Repository Structure](#repository-structure)
+- [Hardware Connections](#hardware-connections)
+- [Installation and Integration](#installation-and-integration)
+- [Configuration](#configuration)
+  - [I2C Address](#i2c-address)
+  - [Data Rate](#data-rate)
+  - [Programmable Gain Amplifier](#programmable-gain-amplifier)
+  - [Input Channels](#input-channels)
+- [API Reference](#api-reference)
+- [Usage Examples](#usage-examples)
+- [Conversion Timing](#conversion-timing)
+- [Limitations](#limitations)
+- [Troubleshooting](#troubleshooting)
+- [Contributing](#contributing)
+- [License](#license)
 
-The driver provides an easy-to-use interface for configuring and reading analog signals through the I2C communication protocol. It is designed to work with the STM32 Hardware Abstraction Layer (HAL), making it suitable for projects developed using STM32CubeMX and STM32CubeIDE.
+## Overview
 
-The implementation provides both single-shot and continuous conversion modes, configurable input channels, programmable gain settings, and selectable data rates.
+`TLA-2024-STM-Driver` is a lightweight C driver for interfacing the **TLA2024 analog-to-digital converter (ADC)** with STM32 microcontrollers.
 
-The main goal of this project is to provide a reusable and straightforward interface for integrating the TLA2024 ADC into STM32-based embedded systems.
+The driver communicates with the ADC over I2C using the **STM32 Hardware Abstraction Layer (HAL)**. It provides a reusable interface for configuring and reading analog signals, including single-shot and continuous conversion modes, input-channel selection, programmable gain, and data-rate configuration.
 
-Features
+The project is intended for STM32 applications developed with STM32CubeMX and STM32CubeIDE.
 
-* I2C Communication: Uses STM32 HAL I2C functions for communication with the ADC.
-* Single-Shot Conversion: Performs an individual ADC conversion whenever a measurement is requested.
-* Continuous Conversion: Configures the ADC to continuously convert the selected input channel.
-* Multiple Input Channels: Supports four single-ended and four differential input configurations.
-* Programmable Gain Amplifier (PGA): Provides six programmable input full-scale ranges.
-* Configurable Data Rate: Supports data rates from 128 SPS up to 3300 SPS.
-* Conversion Monitoring: Uses the Cortex-M DWT cycle counter to monitor ADC conversion completion.
-* Error Handling: Returns STM32 HAL status codes for communication and conversion operations.
-* CMake Integration: Provides a static library target for easy integration into STM32 projects.
+## Features
 
-Hardware Requirements
+- STM32 HAL I2C communication
+- Single-shot and continuous conversion modes
+- Four single-ended and four differential input configurations
+- Six programmable input full-scale ranges
+- Selectable data rates from 128 SPS to 3300 SPS
+- Conversion-completion monitoring using the Cortex-M DWT cycle counter
+- STM32 HAL status codes for communication and conversion errors
+- CMake static-library target
 
-The following hardware is required:
+## Hardware Requirements
 
-Component	Description
-Microcontroller	STM32 series MCU
-ADC	TLA2024
-Communication	I2C
-Development Environment	STM32CubeIDE / STM32CubeMX
-Software Dependency	STM32 HAL Driver
-Build System	CMake
+| Component | Description |
+|---|---|
+| Microcontroller | STM32-series MCU |
+| ADC | TLA2024 |
+| Communication interface | I2C |
+| Development environment | STM32CubeIDE / STM32CubeMX |
+| Software dependency | STM32 HAL driver |
+| Build system | CMake |
 
-Hardware Connections
+## Repository Structure
 
-The TLA2024 communicates with the STM32 through an I2C interface.
-
-TLA2024 Pin	STM32 Connection
-VDD	Compatible supply voltage
-GND	GND
-SDA	I2C SDA
-SCL	I2C SCL
-AIN0	Analog input 0
-AIN1	Analog input 1
-AIN2	Analog input 2
-AIN3	Analog input 3
-ADDR	GND, VDD or SCL
-
-Important: Configure the I2C peripheral in STM32CubeMX before using the driver. Ensure that the ADC supply voltage, I2C logic levels, and input voltage ranges comply with the device datasheet.
-
-Repository Structure
-
+```text
 TLA-2024-STM-Driver/
-│
 ├── include/
 │   └── tla2024.h
-│
 ├── src/
 │   └── tla2024.c
-│
 ├── CMakeLists.txt
 ├── LICENSE
 └── README.md
+```
 
-File Descriptions
+| File | Description |
+|---|---|
+| `include/tla2024.h` | Public API, configuration macros, data types, and function declarations |
+| `src/tla2024.c` | I2C register operations and conversion-management implementation |
+| `CMakeLists.txt` | CMake configuration for the static library |
+| `LICENSE` | MIT license |
 
-File	Description
-include/tla2024.h	Public driver interface, configuration macros, data types and function declarations.
-src/tla2024.c	Driver implementation, I2C register operations and conversion management.
-CMakeLists.txt	CMake configuration for building the driver as a static library.
-LICENSE	MIT license information.
+## Hardware Connections
 
-Installation and Integration
+The TLA2024 communicates with the STM32 through I2C.
 
-1. Clone the Repository
+| TLA2024 pin | Connection |
+|---|---|
+| `VDD` | Compatible supply voltage |
+| `GND` | GND |
+| `SDA` | STM32 I2C SDA |
+| `SCL` | STM32 I2C SCL |
+| `AIN0` | Analog input 0 |
+| `AIN1` | Analog input 1 |
+| `AIN2` | Analog input 2 |
+| `AIN3` | Analog input 3 |
+| `ADDR` | Connect as required for address selection: GND, VDD, or SCL |
 
+> **Important:** Configure the I2C peripheral in STM32CubeMX or STM32CubeIDE before using the driver. Ensure that the ADC supply voltage, I2C logic levels, and analog input voltages comply with the device datasheet.
+
+## Installation and Integration
+
+### 1. Clone the repository
+
+```bash
 git clone https://github.com/muhevvel0xc/TLA-2024-STM-Driver.git
+```
 
-2. Add the Driver to Your STM32 Project
+### 2. Add the driver to your STM32 project
 
-Copy the include and src directories into your STM32 project or add the repository as a Git submodule.
+Copy the `include` and `src` directories into your project, or add the repository as a Git submodule:
 
+```bash
 git submodule add https://github.com/muhevvel0xc/TLA-2024-STM-Driver.git Drivers/TLA2024
+```
 
-3. Configure STM32 I2C
+### 3. Configure I2C
 
-Open STM32CubeMX or STM32CubeIDE and configure an I2C peripheral.
+In STM32CubeMX or STM32CubeIDE:
 
-Make sure that:
+1. Enable an I2C peripheral.
+2. Configure the SDA and SCL pins.
+3. Select an I2C clock speed compatible with the ADC.
+4. Ensure that the generated HAL I2C handle is available to the driver.
 
-* The I2C peripheral is enabled.
-* SDA and SCL pins are correctly configured.
-* The I2C clock speed is compatible with the ADC.
-* The generated HAL I2C handle is available to the driver.
+### 4. Include the driver header
 
-4. Include the Driver Header
-
-Include the following header in your application:
-
+```c
 #include "tla2024.h"
+```
 
-The driver depends on STM32 HAL and the generated i2c.h header.
+The driver depends on STM32 HAL and the generated `i2c.h` header.
 
-5. CMake Integration
+### 5. CMake integration
 
-The repository provides a CMake static library target named tla2024.
+The repository provides a static library target named `tla2024`.
 
-The driver can be integrated into a CMake-based STM32 project using:
-
+```cmake
 add_subdirectory(Drivers/TLA-2024-STM-Driver)
+
 target_link_libraries(${PROJECT_NAME}
     PRIVATE
     tla2024
 )
+```
 
-The driver CMake configuration links against the stm32cubemx target, so this target must be available in the parent STM32 project.
+The driver's CMake configuration links against the `stm32cubemx` target, which must be available in the parent STM32 project.
 
-Configuration
+## Configuration
 
-Before using the driver, create and initialize a tla2024_congif_t configuration structure.
+Configure the ADC using `tla2024_congif_t`.
 
-The structure contains the following parameters:
+The structure contains these fields:
 
-Parameter	Description
-i2c_address	7-bit I2C address of the TLA2024 device.
-conversion_delay	Expected conversion duration in microseconds.
-gain	Programmable gain amplifier configuration.
-data_rate	ADC conversion data rate.
-hi2c	Pointer to the STM32 HAL I2C handle.
+| Field | Description |
+|---|---|
+| `i2c_address` | 7-bit I2C address of the TLA2024 |
+| `conversion_delay` | Expected conversion duration in microseconds |
+| `gain` | Programmable gain amplifier setting |
+| `data_rate` | ADC conversion data rate |
+| `hi2c` | Pointer to the STM32 HAL I2C handle |
 
-I2C Address Configuration
+> **API compatibility note:** The structure is named `tla2024_congif_t` in the current source API. The spelling is preserved here to match the existing code.
 
-The ADC address depends on the electrical connection of the ADDR pin.
+### I2C address
 
-Available address definitions:
+The ADC address depends on the electrical connection of the `ADDR` pin.
 
-Macro	ADDR Connection	7-bit Address
-TLA_ADDR_GND	GND	0x48
-TLA_ADDR_VDD	VDD	0x49
-TLA_ADDR_SCL	SCL	0x4B
+| Macro | ADDR connection | 7-bit address |
+|---|---|---:|
+| `TLA_ADDR_GND` | GND | `0x48` |
+| `TLA_ADDR_VDD` | VDD | `0x49` |
+| `TLA_ADDR_SCL` | SCL | `0x4B` |
 
-The driver automatically converts the 7-bit address into the STM32 HAL I2C address format using:
+The driver converts the 7-bit address into STM32 HAL address format using `TLA2024_I2C_HAL_ADDRESS(addr)`.
 
-TLA2024_I2C_HAL_ADDRESS(addr)
-
-Data Rate Configuration
+### Data rate
 
 The driver supports the following conversion rates:
 
-Macro	Data Rate	Approx. Conversion Time
-DATA_RATE_128SPS	128 SPS	8681 µs
-DATA_RATE_250SPS	250 SPS	4445 µs
-DATA_RATE_490SPS	490 SPS	2268 µs
-DATA_RATE_920SPS	920 SPS	1208 µs
-DATA_RATE_1600SPS	1600 SPS	695 µs
-DATA_RATE_2400SPS	2400 SPS	463 µs
-DATA_RATE_3300SPS	3300 SPS	337 µs
+| Macro | Data rate | Approx. conversion time |
+|---|---:|---:|
+| `DATA_RATE_128SPS` | 128 SPS | 8681 µs |
+| `DATA_RATE_250SPS` | 250 SPS | 4445 µs |
+| `DATA_RATE_490SPS` | 490 SPS | 2268 µs |
+| `DATA_RATE_920SPS` | 920 SPS | 1208 µs |
+| `DATA_RATE_1600SPS` | 1600 SPS | 695 µs |
+| `DATA_RATE_2400SPS` | 2400 SPS | 463 µs |
+| `DATA_RATE_3300SPS` | 3300 SPS | 337 µs |
 
-Programmable Gain Amplifier (PGA)
+Ensure that `conversion_delay` is consistent with the selected data rate.
 
-The PGA configuration determines the ADC input full-scale range and measurement resolution.
+### Programmable gain amplifier
 
-Macro	Full-Scale Range	Resolution
-TLA2024_PGA_TWOTHIRDS	±6.144 V	3 mV/LSB
-TLA2024_PGA_ONE	±4.096 V	2 mV/LSB
-TLA2024_PGA_TWO	±2.048 V	1 mV/LSB
-TLA2024_PGA_FOUR	±1.024 V	0.5 mV/LSB
-TLA2024_PGA_EIGHT	±0.512 V	0.25 mV/LSB
-TLA2024_PGA_SIXTEEN	±0.256 V	0.125 mV/LSB
+The PGA setting selects the ADC input full-scale range and affects the voltage represented by each count.
 
-Warning: The PGA full-scale range does not override the electrical input limitations of the IC. Never apply an input voltage exceeding the permitted supply-relative input voltage. In particular, the device input must not exceed VDD + 0.3 V.
+| Macro | Full-scale range | Resolution |
+|---|---:|---:|
+| `TLA2024_PGA_TWOTHIRDS` | ±6.144 V | 3 mV/LSB |
+| `TLA2024_PGA_ONE` | ±4.096 V | 2 mV/LSB |
+| `TLA2024_PGA_TWO` | ±2.048 V | 1 mV/LSB |
+| `TLA2024_PGA_FOUR` | ±1.024 V | 0.5 mV/LSB |
+| `TLA2024_PGA_EIGHT` | ±0.512 V | 0.25 mV/LSB |
+| `TLA2024_PGA_SIXTEEN` | ±0.256 V | 0.125 mV/LSB |
 
-API Reference
+> **Warning:** The PGA full-scale range does not override the IC's electrical input limits. Do not apply a voltage beyond the permitted supply-relative input range. In particular, the device input must not exceed `VDD + 0.3 V`. Consult the datasheet for the complete limits.
 
-The driver provides four public functions.
+### Input channels
 
-1. TLA2024_init()
+The TLA2024 supports four single-ended and four differential input configurations.
 
-Initializes the driver and checks whether the ADC responds to the configured I2C address.
+#### Single-ended inputs
 
-HAL_StatusTypeDef TLA2024_init(tla2024_congif_t* config);
+Single-ended measurements are referenced to GND.
 
-Parameters:
+| Macro | Measurement |
+|---|---|
+| `TLA2024_AIN_0` | `AIN0 - GND` |
+| `TLA2024_AIN_1` | `AIN1 - GND` |
+| `TLA2024_AIN_2` | `AIN2 - GND` |
+| `TLA2024_AIN_3` | `AIN3 - GND` |
 
-* config: Pointer to the TLA2024 configuration structure.
+#### Differential inputs
 
-Return value:
+Differential measurements return the voltage difference between the selected input pair.
 
-* HAL_OK: Initialization successful.
-* HAL_ERROR: Invalid configuration.
-* Other HAL status codes: Returned from the underlying I2C operation.
+| Macro | Measurement |
+|---|---|
+| `TLA2024_AIN_DIFF_0_1` | `AIN0 - AIN1` |
+| `TLA2024_AIN_DIFF_0_3` | `AIN0 - AIN3` |
+| `TLA2024_AIN_DIFF_1_3` | `AIN1 - AIN3` |
+| `TLA2024_AIN_DIFF_2_3` | `AIN2 - AIN3` |
 
-This function also enables the Cortex-M DWT cycle counter used by the conversion timing mechanism.
+## API Reference
 
-2. TLA2024_read_adc_single_ended()
+All four public functions return `HAL_StatusTypeDef`.
 
-Performs a single-shot conversion on the selected ADC input.
+### `TLA2024_init()`
 
+Initializes the driver, checks whether the ADC responds at the configured I2C address, and enables the Cortex-M DWT cycle counter used by the conversion-timing mechanism.
+
+```c
+HAL_StatusTypeDef TLA2024_init(tla2024_congif_t *config);
+```
+
+- **`config`**: Pointer to the TLA2024 configuration structure.
+- **Return values:** `HAL_OK` on success, `HAL_ERROR` for invalid configuration, or another HAL status returned by the I2C operation.
+
+### `TLA2024_read_adc_single_ended()`
+
+Performs a single-shot conversion on the selected input.
+
+```c
 HAL_StatusTypeDef TLA2024_read_adc_single_ended(
     tla2024_congif_t *config,
     uint16_t input_pin,
     int16_t *adc_raw
 );
+```
 
-Parameters:
+- **`config`**: Pointer to the ADC configuration.
+- **`input_pin`**: Selected ADC input-channel macro.
+- **`adc_raw`**: Pointer to the output variable for the signed ADC result.
 
-* config: Pointer to the TLA2024 configuration structure.
-* input_pin: Selected ADC input channel.
-* adc_raw: Pointer to the variable where the signed ADC result is stored.
+Return values include `HAL_OK` on success, `HAL_ERROR` for invalid parameters or configuration, `HAL_TIMEOUT` if conversion does not complete within the expected timeout, and other HAL statuses for I2C errors.
 
-Return value:
+The function configures single-shot operation, triggers a conversion, waits for completion, and reads the conversion register.
 
-* HAL_OK: Conversion completed successfully.
-* HAL_ERROR: Invalid parameter or configuration.
-* HAL_TIMEOUT: Conversion did not complete within the expected timeout.
-* Other HAL status codes: I2C communication errors.
+### `TLA2024_start_continuous()`
 
-This function configures the ADC for single-shot operation, triggers a conversion, waits for conversion completion and reads the conversion register.
+Starts continuous conversion on the selected input.
 
-3. TLA2024_start_continuous()
-
-Starts continuous conversion on the selected ADC input.
-
+```c
 HAL_StatusTypeDef TLA2024_start_continuous(
     tla2024_congif_t *config,
     uint16_t input_pin
 );
+```
 
-Parameters:
+- **`config`**: Pointer to the ADC configuration.
+- **`input_pin`**: Selected ADC input-channel macro.
 
-* config: Pointer to the TLA2024 configuration structure.
-* input_pin: Selected ADC input channel.
+Returns `HAL_OK` when continuous conversion is configured successfully, `HAL_ERROR` for invalid parameters or configuration, or another HAL status for I2C errors.
 
-Return value:
+### `TLA2024_read_adc_continuous()`
 
-* HAL_OK: Continuous conversion configuration successful.
-* HAL_ERROR: Invalid configuration or parameter.
-* Other HAL status codes: I2C communication errors.
+Reads the most recent conversion result in continuous mode without reconfiguring the ADC.
 
-Once configured, the ADC continuously converts the selected channel.
-
-4. TLA2024_read_adc_continuous()
-
-Reads the most recent ADC conversion result in continuous mode.
-
+```c
 HAL_StatusTypeDef TLA2024_read_adc_continuous(
     tla2024_congif_t *config,
     int16_t *adc_raw
 );
+```
 
-Parameters:
+- **`config`**: Pointer to the ADC configuration.
+- **`adc_raw`**: Pointer to the output variable for the signed ADC result.
 
-* config: Pointer to the TLA2024 configuration structure.
-* adc_raw: Pointer to the variable where the signed ADC result is stored.
+## Usage Examples
 
-Return value:
+These examples assume that STM32 HAL and the `hi2c1` peripheral have been initialized.
 
-* HAL_OK: ADC register read successfully.
-* HAL_ERROR: Invalid parameter or configuration.
-* Other HAL status codes: I2C communication errors.
+### 1. Initialization and single-shot conversion
 
-This function reads the conversion register without reconfiguring the ADC.
-
-Input Channel Configuration
-
-The TLA2024 provides four analog input channels that can be configured as single-ended or differential inputs.
-
-Single-Ended Inputs
-
-Single-ended measurements are referenced to GND.
-
-Macro	Measurement
-TLA2024_AIN_0	AIN0 - GND
-TLA2024_AIN_1	AIN1 - GND
-TLA2024_AIN_2	AIN2 - GND
-TLA2024_AIN_3	AIN3 - GND
-
-Differential Inputs
-
-Differential measurements calculate the voltage difference between two analog inputs.
-
-Macro	Measurement
-TLA2024_AIN_DIFF_0_1	AIN0 - AIN1
-TLA2024_AIN_DIFF_0_3	AIN0 - AIN3
-TLA2024_AIN_DIFF_1_3	AIN1 - AIN3
-TLA2024_AIN_DIFF_2_3	AIN2 - AIN3
-
-Usage Examples
-
-Example 1: Initialization and Single-Shot Conversion
-
-The following example demonstrates how to initialize the TLA2024 and read an analog input using single-shot conversion mode.
-
+```c
 #include "main.h"
 #include "i2c.h"
 #include "tla2024.h"
+
 extern I2C_HandleTypeDef hi2c1;
+
 tla2024_congif_t adc_config = {
     .i2c_address = TLA_ADDR_GND,
     .conversion_delay = TLA2024_CONVERSION_DELAY_US_1600SPS,
@@ -316,14 +320,17 @@ tla2024_congif_t adc_config = {
     .data_rate = DATA_RATE_1600SPS,
     .hi2c = &hi2c1
 };
+
 int16_t adc_raw = 0;
+
 void TLA2024_Application_Init(void)
 {
     if (TLA2024_init(&adc_config) == HAL_OK)
     {
-        // ADC initialized successfully.
+        /* ADC initialized successfully. */
     }
 }
+
 void TLA2024_Read_Single(void)
 {
     if (TLA2024_read_adc_single_ended(
@@ -331,46 +338,47 @@ void TLA2024_Read_Single(void)
             TLA2024_AIN_0,
             &adc_raw) == HAL_OK)
     {
-        // adc_raw contains the signed ADC measurement.
+        /* adc_raw contains the signed ADC measurement. */
     }
 }
+```
 
-Example 2: Continuous Conversion
+### 2. Continuous conversion
 
-Continuous conversion is useful when measurements need to be read repeatedly without triggering a new conversion for every read operation.
+Continuous mode is useful when measurements are read repeatedly without triggering a new conversion for each read.
 
-#include "tla2024.h"
+```c
 int16_t adc_raw = 0;
+
 void TLA2024_Continuous_Init(void)
 {
     if (TLA2024_init(&adc_config) != HAL_OK)
     {
         return;
     }
-    if (TLA2024_start_continuous(
-            &adc_config,
-            TLA2024_AIN_0) != HAL_OK)
+
+    if (TLA2024_start_continuous(&adc_config, TLA2024_AIN_0) != HAL_OK)
     {
         return;
     }
 }
+
 void TLA2024_Continuous_Read(void)
 {
-    if (TLA2024_read_adc_continuous(
-            &adc_config,
-            &adc_raw) == HAL_OK)
+    if (TLA2024_read_adc_continuous(&adc_config, &adc_raw) == HAL_OK)
     {
-        // Process the latest ADC measurement.
+        /* Process the latest ADC measurement. */
     }
 }
+```
 
-Example 3: Converting ADC Raw Data to Voltage
+### 3. Convert raw ADC data to voltage
 
-The driver returns a signed ADC measurement in int16_t format.
+The driver returns the signed ADC result as an `int16_t`. To estimate the input voltage, multiply the raw result by the voltage-per-count resolution associated with the selected PGA setting.
 
-For voltage calculation, multiply the raw ADC result by the corresponding voltage-per-bit resolution.
-
+```c
 float adc_voltage = 0.0f;
+
 void TLA2024_Calculate_Voltage(void)
 {
     if (TLA2024_read_adc_single_ended(
@@ -381,106 +389,87 @@ void TLA2024_Calculate_Voltage(void)
         adc_voltage = (float)adc_raw * 0.001f;
     }
 }
+```
 
-The example above assumes that TLA2024_PGA_TWO is selected, corresponding to approximately 1 mV per ADC count.
+This example assumes `TLA2024_PGA_TWO`, which corresponds to approximately **1 mV per ADC count**. Use the resolution listed in the PGA table for other gain settings.
 
-For other PGA settings, use the appropriate resolution from the PGA table.
+## Conversion Timing
 
-Internal Driver Architecture
-
-The driver implementation is divided into several functional layers.
-
-I2C Register Access
-
-Two internal functions handle register communication:
-
-* tla2024_write_register(): Writes a 16-bit value to an ADC register.
-* tla2024_read_register(): Reads a 16-bit value from an ADC register.
-
-These functions use STM32 HAL I2C master transmit and receive operations.
-
-Conversion Timing
-
-The driver uses the Cortex-M DWT cycle counter to measure elapsed processor cycles.
+The driver uses the Cortex-M **Data Watchpoint and Trace (DWT) cycle counter** to measure elapsed processor cycles.
 
 The conversion timeout is calculated using:
 
-timeout_cycles =
-    (SystemCoreClock * conversion_delay) / 1000000U;
+```c
+timeout_cycles = (SystemCoreClock * conversion_delay) / 1000000U;
+```
 
-This approach allows the driver to monitor conversion timing using the configured processor clock.
+In single-shot mode, the driver checks the ADC configuration register's **OS (Operational Status)** bit to determine whether conversion has completed. Once conversion is complete, the conversion register is read and the signed ADC result is extracted.
 
-Conversion Completion
+For reliable timing:
 
-In single-shot mode, the driver checks the ADC configuration register’s OS (Operational Status) bit to determine whether conversion has completed.
+- The selected Cortex-M core must support the DWT cycle counter.
+- `SystemCoreClock` must accurately represent the processor clock.
+- `conversion_delay` must match the selected ADC data rate.
 
-Once conversion is complete, the conversion register is read and the signed ADC result is extracted.
+## Limitations and Important Notes
 
-Important Notes and Limitations
+- The driver currently uses blocking STM32 HAL I2C operations.
+- Initialize the I2C peripheral before calling driver functions.
+- The configured I2C address must match the physical `ADDR` pin connection.
+- The conversion-timing mechanism depends on the Cortex-M DWT cycle counter.
+- `SystemCoreClock` must be configured correctly.
+- The conversion delay must match the selected data rate.
+- Continuous mode does not automatically provide a conversion-complete notification.
+- DMA-based and interrupt-driven communication are not currently implemented.
 
-* The driver currently uses blocking STM32 HAL I2C operations.
-* The I2C peripheral must be initialized before calling driver functions.
-* The ADC address must match the physical ADDR pin connection.
-* The DWT cycle counter must be supported by the selected Cortex-M core.
-* The SystemCoreClock value must correctly represent the processor clock frequency.
-* The configured conversion delay should match the selected ADC data rate.
-* Continuous conversion mode does not automatically provide a new conversion-complete notification.
-* The driver does not currently implement DMA or interrupt-driven ADC communication.
+## Troubleshooting
 
-Troubleshooting
+| Problem | Possible cause | Suggested solution |
+|---|---|---|
+| `HAL_ERROR` during initialization | Incorrect I2C address | Check the `ADDR` pin configuration |
+| `HAL_BUSY` | I2C peripheral is busy | Check for other I2C operations using the same peripheral |
+| `HAL_TIMEOUT` | I2C communication timeout | Check SDA, SCL, and peripheral configuration |
+| Incorrect ADC readings | Incorrect PGA setting | Verify gain and input voltage |
+| Conversion timeout | Incorrect delay or clock configuration | Check the data rate, `conversion_delay`, and `SystemCoreClock` |
+| DWT-related issues | Unsupported or disabled cycle counter | Verify the target Cortex-M implementation |
 
-Problem	Possible Cause	Suggested Solution
-HAL_ERROR during initialization	Incorrect I2C address	Check ADDR pin configuration.
-HAL_BUSY	I2C peripheral is busy	Check other I2C operations.
-HAL_TIMEOUT	I2C communication timeout	Check SDA, SCL and peripheral configuration.
-Incorrect ADC readings	Incorrect PGA configuration	Verify the selected gain and input voltage.
-Conversion timeout	Incorrect conversion delay or clock configuration	Check data rate and SystemCoreClock.
-DWT-related issues	Unsupported or disabled cycle counter	Verify the target Cortex-M implementation.
+## Future Improvements
 
-Future Improvements
+Potential enhancements include:
 
-Potential future enhancements include:
+- DMA-based I2C communication
+- Interrupt-driven conversion handling
+- Non-blocking conversion APIs
+- Multiple ADC-instance management
+- Improved error reporting
+- Additional application examples
+- Unit tests and hardware validation
 
-* DMA-based I2C communication.
-* Interrupt-driven conversion handling.
-* Non-blocking conversion APIs.
-* Multiple ADC instance management.
-* Improved error reporting.
-* Additional application examples.
-* Unit testing and hardware validation.
+## Contributing
 
-Contributing
-
-Contributions, bug reports and feature requests are welcome.
-
-To contribute:
+Contributions, bug reports, and feature requests are welcome.
 
 1. Fork the repository.
-2. Create a new feature branch.
+2. Create a feature branch.
 3. Implement your changes.
-4. Test your implementation on compatible hardware.
+4. Test the implementation on compatible hardware.
 5. Submit a pull request.
 
-Please keep the code compatible with STM32 HAL and follow the existing coding style.
+Please follow the existing coding style and maintain compatibility with STM32 HAL.
 
-License
+## License
 
-This project is licensed under the MIT License.
+This project is licensed under the MIT License. See the [`LICENSE`](LICENSE) file for details.
 
-See the LICENSE file for more information.
+## Author
 
-Author
+**Metehan Kemal KAYAALP**  
+GitHub: [@muhevvel0xc](https://github.com/muhevvel0xc)
 
-Metehan Kemal KAYAALP
+## Repository
 
-GitHub: @muhevvel0xc
-
-Repository
-
-https://github.com/muhevvel0xc/TLA-2024-STM-Driver
-
-⸻
+[https://github.com/muhevvel0xc/TLA-2024-STM-Driver](https://github.com/muhevvel0xc/TLA-2024-STM-Driver)
 
 <p align="center">
-  Developed for STM32-based embedded systems.
+  <em>Developed for STM32-based embedded systems.</em>
 </p>
